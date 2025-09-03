@@ -24,8 +24,7 @@ export function AuthProvider({ children }) {
     }
   }
 
-  const login = async (body, e) => {
-    e.preventDefault()
+  const login = async (body) => {
     try {
       const response = await api.post("/auth/login", body)
       setUser(response.data.user)
@@ -37,8 +36,7 @@ export function AuthProvider({ children }) {
     }
   }
 
-  const signup = async (body, e, setToggleAuth) => {
-    e.preventDefault()
+  const signup = async (body, setToggleAuth) => {
     try {
       const response = await api.post("/auth/signup", body)
 

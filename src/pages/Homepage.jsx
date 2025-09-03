@@ -1,9 +1,9 @@
+import { usePostContext } from "../context/PostContext"
+import PostList from "../components/PostList.jsx"
 function Homepage() {
-  return (
-    <div>
-      <p>this homepage is awesome</p>
-    </div>
-  )
+  const { posts } = usePostContext()
+
+  return <PostList posts={posts} />
 }
 
 export default Homepage
