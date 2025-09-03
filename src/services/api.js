@@ -2,7 +2,7 @@
 import axios from "axios"
 
 const api = axios.create({
-  baseURL: "http://localhost:8080/api", // Your backend URL
+  baseURL: import.meta.env.VITE_API_URL, // Your backend URL
 })
 
 // Function to set the auth token for all subsequent requests
