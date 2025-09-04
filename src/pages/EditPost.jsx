@@ -1,24 +1,47 @@
 import { useState, useEffect } from "react"
-import { usePostContext } from "../context/PostContext"
-import { useParams } from "react-router-dom"
 
+import { useNavigate, useParams } from "react-router-dom"
+import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query"
+import Loading from "../components/Loading"
+import { editPost, getPost } from "../services/post.services"
 function EditPost() {
-  const { getPost, editPost } = usePostContext()
-  const [postToEdit, setPostToEdit] = useState(null)
+  const queryClient = useQueryClient()
+  const navigate = useNavigate()
   const { id } = useParams()
 
+  const [postToEdit, setPostToEdit] = useState(null)
+  const { post, isLoading, isError, error } = useQuery({
+    queryKey: ["post"],
+    queryFn: () => getPost(id, setPostToEdit),
+  })
+
+  const { mutate, loading, haveError, errorObj } = useMutation({
+    mutationFn: editPost,
+    onSuccess: () => {
+      queryClient.invalidateQueries(["posts"])
+      navigate("/profile")
+    },
+    onError: (err) => {
+      console.log(err)
+    },
+  })
+
   useEffect(() => {
-    getPost(id, setPostToEdit)
-  }, [])
+    setPostToEdit(post)
+  }, [post])
 
   const handleChange = (e) => {
     setPostToEdit((prev) => ({ ...prev, [e.target.name]: e.target.value }))
   }
 
+  if (isError) return <p>{error.message}</p>
   return postToEdit ? (
     <div>
       <form
-        onSubmit={(e) => editPost(postToEdit, e)}
+        onSubmit={(e) => {
+          e.preventDefault()
+          mutate(postToEdit)
+        }}
         className="center flex-col gap-2 my-4"
       >
         <label htmlFor="title">title</label>
@@ -44,11 +67,7 @@ function EditPost() {
       </form>
     </div>
   ) : (
-    <div className="flex items-center justify-center ">
-      <div className="px-3 py-1 text-xs font-medium leading-none text-center text-blue-800  rounded-full animate-pulse  dark:text-blue-200">
-        loading...
-      </div>
-    </div>
+    <Loading />
   )
 }
 

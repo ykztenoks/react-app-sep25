@@ -69,9 +69,9 @@ export function PostProvider({ children }) {
     }
   }
 
-  useEffect(() => {
-    getPosts()
-  }, [])
+  // useEffect(() => {
+  //   getPosts()
+  // }, [])
 
   return (
     <PostContext.Provider

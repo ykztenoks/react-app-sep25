@@ -1,21 +1,39 @@
 import { useState } from "react"
-import { usePostContext } from "../context/PostContext"
-
+// import { usePostContext } from "../context/PostContext"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { createPost } from "../services/post.services"
+import { useNavigate } from "react-router-dom"
 function CreatePost() {
   const [newPost, setNewPost] = useState({
     title: "",
     post: "",
   })
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
 
-  const { createPost } = usePostContext()
+  const { mutate, isLoading, isError, error } = useMutation({
+    mutationFn: createPost,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["posts"] })
+      navigate("/")
+    },
+    onError: () => {
+      console.log(error)
+    },
+  })
+  // const { createPost } = usePostContext()
 
   const handleChange = (e) => {
     setNewPost((prev) => ({ ...prev, [e.target.name]: e.target.value }))
   }
+
   return (
     <div className="">
       <form
-        onSubmit={(e) => createPost(newPost, e)}
+        onSubmit={(e) => {
+          e.preventDefault()
+          mutate(newPost)
+        }}
         className="center flex-col gap-1"
       >
         <label htmlFor="title">title</label>
@@ -37,6 +55,8 @@ function CreatePost() {
           submit
         </button>
       </form>
+
+      <p>{isError && error.message}</p>
     </div>
   )
 }
